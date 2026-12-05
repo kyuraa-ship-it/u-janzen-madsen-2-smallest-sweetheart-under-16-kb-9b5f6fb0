@@ -1,23 +1,19 @@
-import json,re,os
-W=re.compile(r"[^\W_]+").findall
+import json as j,re,os
+W=re.compile(r"\w+").findall
 K=lambda s:[*map(str.lower,W(s))]
 N=lambda s:[w for w in W(s)if w[0].isupper()and w!="I"]
 L=lambda s:{w for w in K(s)if w[2:]}
-def S(d):
- n,m,h,g=d["name"],d["mood"],d["history"],d["message"]
- mw=L(g);R={};c=""
+for f in os.listdir("/input"):
+ n,m,h,g=j.load(open("/input/"+f,"rb")).values()
+ mw=L(g);R=set();c=""
  for x in h:
-  if x>"d":
-   if mw&L(x[6:]):R|=dict.fromkeys(N(x[6:]))
-  else:c=x[11:]
- y="yay hug nap calm vent hype visit game".split()["hpsdtraxageclnbr".find(m[0]+m[2])//2]
- r=f"{n},{y},{','.join(R)}"
- if K(r)==K(c):r+=" a"
+  if x<"d":c=x[11:]
+  elif mw&L(t:=x[6:]):R|=set(N(t))
+ y="yay hug nap calm vent hype visit game".split()["hstaaelb".find(m[0])+(m[2]=="g")]
+ R-=set(W(n));T=[n,y]+sorted(R);r=",".join(T)
+ if K(r)==K(c):r=",".join(T[1:]+T[:1])
  E=[]
- for a in dict.fromkeys(N(g)):
+ for a in sorted({*N(g)}):
   if E and len(E[-1]+a)<100:E[-1]+=" "+a
   else:E.append(a)
- return{"reply":r,"remember":E[:10]}
-os.makedirs("/output",exist_ok=1)
-for f in os.listdir("/input"):
- if f[-2:]=="in":open("/output/"+f[:-2]+"out","w").write(json.dumps(S(json.load(open("/input/"+f,"rb")))))
+ open("/output/"+f[:-2]+"out","w").write(j.dumps(dict(reply=r,remember=E[:10])))
